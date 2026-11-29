@@ -76,7 +76,7 @@
 
             <div>
                 <label for="customerPhone">Phone Number</label>
-                <p v-if="!validPhone && !orderConfirmed"class="error-message">
+                <p v-if="!validPhone && !orderConfirmed" class="error-message">
                     Please enter a valid phone number using numbers only.
                 </p>
                 <input type="text" id="customerPhone" 
@@ -180,6 +180,29 @@
                         originalLesson.spaces=originalLesson.spaces+1;
                     }
                 },
+
+                //function to update availability
+                async updateStock(){
+                    for (let lesson of this.lessons){
+                        if (this.shoppingCart.includes(lesson.id)){
+                            const url="http://localhost:3000/lessons/" + lesson._id;
+                            let updatedLesson={
+                                spaces:lesson.spaces
+                            };
+                            let response=await fetch(url,{
+                                method:"PUT",
+                                headers:{
+                                    "Content-Type":"application/json"
+                                },
+                                body:JSON.stringify(updatedLesson)
+                            });
+                            if(response.ok ===false){
+                                throw new Error("Failed to update available spaces.");
+                            }
+                        }
+                    }
+                },
+                
                 async checkout(){
                     if(this.validName && this.validPhone && this.shoppingCart.length>0){
                         let order={
@@ -196,7 +219,10 @@
                             },
                             body:JSON.stringify(order)
                         });
+                        
                         if(response.ok ===true){
+                            //call function to update availability of lessons in mongoDB
+                            await this.updateStock();
                             this.orderConfirmed=true;
                             this.shoppingCart=[];
                             this.customerName="";
