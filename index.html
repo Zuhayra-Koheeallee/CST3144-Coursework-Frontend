@@ -23,13 +23,24 @@
             <h2>Available Lessons</h2>
 
             <!-- Search lessons -->
-             <div>
+            <div>
                 <label for="search">Search Lessons:</label>
                 <input type="text" id="search" 
                 v-model="searchValue" v-on:input="searchLessons" placeholder="Search for a lesson">
-             </div>
-            <label for="sortBy">Sort By:</label>
+            </div>
+            <!--Select a teacher-->
+            <label for="teacher">Select Teacher:</label>
+            <select id="teacher" v-model="selectedTeacher">
+                <option value="all">All Teachers</option>
+                <option v-for="teacher in teacherNames" 
+                    v-bind:key="teacher" 
+                    v-bind:value="teacher">
+                    {{teacher}}
+                </option>
 
+            </select>
+
+            <label for="sortBy">Sort By:</label>
             <select id="sortBy" v-model="sortBy">
                 <option value="subject">Subject</option>
                 <option value="location">Location</option>
@@ -43,7 +54,7 @@
             </select>
 
             <!--Display a message when no matching lessons are found-->
-            <p v-if="searchValue.trim() !== '' && sortedLessons.length ===0">
+            <p v-if="(searchValue.trim() !== '' || selectedTeacher !== 'all') && sortedLessons.length ===0">
                 No matching lessons found.
             </p>
             <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
@@ -122,6 +133,7 @@
                     orderConfirmed:false,
                     searchValue:"",
                     searchResults:[],
+                    selectedTeacher:"all",
                     lessons:[]
                 };
             },
@@ -133,6 +145,18 @@
 
 
             computed:{
+                //Retrieve all teacher names without duplicates
+                teacherNames(){
+                    let names=[];
+
+                    for(let lesson of this.lessons){
+                        if(!names.includes(lesson.teacher)){
+                            names.push(lesson.teacher);
+                        }
+                    }
+                    return names.sort();
+                },
+
                 sortedLessons(){
                     let lessonsCopy=[];
 
@@ -150,8 +174,17 @@
                             }
                         }
                     }
+                    //Filter lessons by the selected teacher
+                    if(this.selectedTeacher !=="all"){
+                        let teacherLessons=[];
 
-                    
+                        for(let lesson of lessonsCopy){
+                            if(lesson.teacher === this.selectedTeacher){
+                                teacherLessons.push(lesson);
+                            }
+                        }
+                        lessonsCopy=teacherLessons;
+                    }
 
                     //Sort the lessons
                     return lessonsCopy.sort((lessonA,lessonB)=>{
