@@ -21,6 +21,13 @@
 
         <div v-if="showLessons">
             <h2>Available Lessons</h2>
+
+            <!-- Search lessons -->
+             <div>
+                <label for="search">Search Lessons:</label>
+                <input type="text" id="search" 
+                v-model="searchValue" v-on:input="searchLessons" placeholder="Search for a lesson">
+             </div>
             <label for="sortBy">Sort By:</label>
 
             <select id="sortBy" v-model="sortBy">
@@ -34,6 +41,11 @@
                 <option value="ascending">Ascending</option>
                 <option value="descending">Descending</option>
             </select>
+
+            <!--Display a message when no matching lessons are found-->
+            <p v-if="searchValue.trim() !== '' && sortedLessons.length ===0">
+                No matching lessons found.
+            </p>
             <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                 <img
                     :src="'http://localhost:3000' + lesson.image"
@@ -108,7 +120,8 @@
                     customerName:"",
                     customerPhone:"",
                     orderConfirmed:false,
-
+                    searchValue:"",
+                    searchResults:[],
                     lessons:[]
                 };
             },
@@ -121,7 +134,26 @@
 
             computed:{
                 sortedLessons(){
-                    let lessonsCopy=this.lessons.slice();
+                    let lessonsCopy=[];
+
+                    //Display  all lesson if the search input is empty
+                    if(this.searchValue.trim() ===""){
+                        lessonsCopy=this.lessons.slice();
+                    }else{
+
+                        //Display only lessons matching the backend search results
+                        for (let lesson of this.lessons){
+                            for(let searchResult of this.searchResults){
+                                if(lesson.id === searchResult.id){
+                                    lessonsCopy.push(lesson);
+                                }
+                            }
+                        }
+                    }
+
+                    
+
+                    //Sort the lessons
                     return lessonsCopy.sort((lessonA,lessonB)=>{
                         let firstValue=lessonA[this.sortBy];
                         let secondValue=lessonB[this.sortBy];
@@ -231,6 +263,23 @@
                             alert("Error saving your order.");
                         }
                             
+                    }
+                },
+
+                //Search lessons using the backend REST API
+                async searchLessons(){
+                    
+                    //Check if the search input is empty
+                    if (this.searchValue.trim()==""){
+                        this.searchResults=[];
+                    }else{
+                        //send the search vlaue to the backend
+                        const url="http://localhost:3000/search/" + encodeURIComponent(this.searchValue);
+                        let response = await fetch(url);
+
+                        //store matching lessons returned by the backend
+                        this.searchResults=await response.json();
+                        // console.log(this.searchResults);
                     }
                 },
                 async fetchData(){
