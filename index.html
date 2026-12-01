@@ -59,7 +59,7 @@
             </p>
             <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                 <img
-                    :src="'https://cst3144-coursework-backend.onrender.com' + lesson.image"
+                    :src="'https://m01026952-cst3144-coursework-backend.onrender.com' + lesson.image"
                     :alt="lesson.subject"
                     style="width: 300px; height: 170px; object-fit: cover;"
                 />
@@ -250,7 +250,7 @@
                 async updateStock(){
                     for (let lesson of this.lessons){
                         if (this.shoppingCart.includes(lesson.id)){
-                            const url="https://cst3144-coursework-backend.onrender.com/lessons/" + lesson._id;
+                            const url="https://m01026952-cst3144-coursework-backend.onrender.com/lessons/" + lesson._id;
                             let updatedLesson={
                                 spaces:lesson.spaces
                             };
@@ -276,7 +276,7 @@
                             lessonIDs:this.shoppingCart,
                             spaces:this.shoppingCart.length
                         };
-                        const url="https://cst3144-coursework-backend.onrender.com/orders";
+                        const url="https://m01026952-cst3144-coursework-backend.onrender.com/orders";
                         let response=await fetch(url,{
                             method:"POST",
                             headers:{
@@ -307,7 +307,7 @@
                         this.searchResults=[];
                     }else{
                         //send the search vlaue to the backend
-                        const url="https://cst3144-coursework-backend.onrender.com/search/" + encodeURIComponent(this.searchValue);
+                        const url="https://m01026952-cst3144-coursework-backend.onrender.com/search/" + encodeURIComponent(this.searchValue);
                         let response = await fetch(url);
 
                         //store matching lessons returned by the backend
@@ -316,7 +316,7 @@
                     }
                 },
                 async fetchData(){
-                    const url="https://cst3144-coursework-backend.onrender.com/lessons";
+                    const url="https://m01026952-cst3144-coursework-backend.onrender.com/lessons";
                     let response=await(fetch(url));
                     this.lessons=await response.json();
                 }
