@@ -165,8 +165,9 @@
                         lessonsCopy=this.lessons.slice();
                     }else{
 
-                        //Display only lessons matching the backend search results
+                        //Go through the frontend lessons 
                         for (let lesson of this.lessons){
+                            //Go through the backend search results 
                             for(let searchResult of this.searchResults){
                                 if(lesson.id === searchResult.id){
                                     lessonsCopy.push(lesson);
@@ -185,8 +186,8 @@
                         }
                         lessonsCopy=teacherLessons;
                     }
-
-                    //Sort the lessons
+                    //Sorting Functionality 
+                    //Sort compares two lessons at a time
                     return lessonsCopy.sort((lessonA,lessonB)=>{
                         let firstValue=lessonA[this.sortBy];
                         let secondValue=lessonB[this.sortBy];
@@ -195,17 +196,21 @@
                             firstValue=firstValue.toLowerCase();
                             secondValue=secondValue.toLowerCase();
                         }
-
+                        
+                        //Sort in ascending order
                         if(this.sortOrder==="ascending"){
                             if(firstValue<secondValue) return -1;
                             if (firstValue>secondValue) return 1;
                         }else{
+                            //Sort in descending order
                             if (firstValue>secondValue) return -1;
                             if (firstValue < secondValue) return 1;
                         }
                         return 0;
                     });
                 },
+
+                //Display shopping cart items 
                 cartLessons(){
                     let selectedLessons=[];
                     for (let lessonId of this.shoppingCart){
@@ -218,6 +223,8 @@
                     }
                     return selectedLessons;
                 },
+
+                //Validation for customer name and phone number
                 validName(){
                     return /^[A-Za-z ]+$/.test(this.customerName.trim());
                 },
@@ -226,6 +233,8 @@
                 }
             },
             methods:{
+
+                //Add to Cart 
                 addToCart(lesson){
                     if (lesson.spaces>0){
                         this.shoppingCart.push(lesson.id);
@@ -233,6 +242,7 @@
                         this.orderConfirmed=false;
                     }
                 },
+                //Toggle shopping cart. View shopping cart and back to lessons
                 toggleShoppingCart(){
                     this.showLessons=!this.showLessons;
                 },
@@ -267,7 +277,7 @@
                         }
                     }
                 },
-                
+                //Checkout performs POST creates new order and PUT updates lessons spaces
                 async checkout(){
                     if(this.validName && this.validPhone && this.shoppingCart.length>0){
                         let order={
